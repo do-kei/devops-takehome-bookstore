@@ -1,39 +1,61 @@
-import { getNextOrder } from "./queue.js";
+import { getNextOrder, ackOrder, nackOrder, deadLetter } from "./queue.js";
 import { query } from "../db/client.js";
 import { log, error } from "../utils/logger.js";
 
-async function processOrder(order) {
-  log("processing order", order);
+const MAX_RETRIES = 3;
 
+async function processOrder(order) {
   if (Math.random() < 0.15) {
     throw new Error("simulated flaky confirmation provider");
   }
 
   await query("UPDATE orders SET status = 'confirmed' WHERE id = $1", [order.order_id]);
-  log("confirmed order", { order_id: order.order_id, email: order.email });
+}
+
+async function handleOrder(rawOrder) {
+  const order = JSON.parse(rawOrder);
+
+  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      log(`processing order attempt ${attempt}/${MAX_RETRIES}`, { order_id: order.order_id });
+      await processOrder(order);
+      await ackOrder(rawOrder);
+      log("confirmed order", { order_id: order.order_id, email: order.email });
+      return;
+    } catch (err) {
+      error(`order processing failed attempt ${attempt}/${MAX_RETRIES}`, {
+        message: err.message,
+        order_id: order.order_id
+      });
+
+      if (attempt < MAX_RETRIES) {
+        const delay = Math.pow(2, attempt) * 500;
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        await nackOrder(rawOrder);
+      } else {
+        await deadLetter(rawOrder);
+        error("order exhausted retries, moved to DLQ", { order_id: order.order_id });
+      }
+    }
+  }
 }
 
 async function main() {
   log("worker started");
 
   while (true) {
-    const order = await getNextOrder();
-    if (!order) {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      continue;
-    }
-
     try {
-      await processOrder(order);
+      const rawOrder = await getNextOrder();
+      if (!rawOrder) continue;
+
+      await handleOrder(rawOrder);
     } catch (err) {
-      error("order processing failed", { message: err.message, order });
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      await processOrder(order);
+      error("worker loop error, continuing", { message: err.message, stack: err.stack });
     }
   }
 }
 
 main().catch((err) => {
-  error("worker crashed", { message: err.message, stack: err.stack });
+  error("worker fatal crash", { message: err.message, stack: err.stack });
   process.exit(1);
 });
