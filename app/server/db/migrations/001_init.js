@@ -13,6 +13,10 @@ await query(`
 `);
 
 await query(`
+  CREATE INDEX IF NOT EXISTS idx_books_title ON books (title);
+`);
+
+await query(`
   CREATE TABLE IF NOT EXISTS orders (
     id TEXT PRIMARY KEY,
     email TEXT NOT NULL,

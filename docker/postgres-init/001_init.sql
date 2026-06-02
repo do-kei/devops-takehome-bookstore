@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS orders (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE INDEX IF NOT EXISTS idx_books_title ON books (title);
+
 INSERT INTO books (slug, title, author, description, price_cents, stock) VALUES
   ('system-design-field-guide', 'System Design Field Guide', 'Mira Koval', 'Practical notes on scalable web systems.', 3200, 8),
   ('observability-in-practice', 'Observability in Practice', 'Jon Bell', 'Logs, metrics, traces, and operational habits.', 2800, 12),
