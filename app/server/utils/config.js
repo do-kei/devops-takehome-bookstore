@@ -6,9 +6,6 @@ export const config = {
   internalApiToken: process.env.INTERNAL_API_TOKEN || "fake_internal_token"
 };
 
-console.log("Boot config", {
-  databaseUrl: config.databaseUrl,
-  redisUrl: config.redisUrl,
-  paymentToken: config.paymentToken,
-  jwtSecret: config.jwtSecret
+console.log("Boot config loaded", {
+  vars: Object.keys(config).join(", ")
 });
