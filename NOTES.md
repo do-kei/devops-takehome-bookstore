@@ -22,10 +22,11 @@
 
 ## Changes Made In 5 Hours
 
-### Security (2 commits)
+### Security (1 commit)
 
 - Removed `jwtSecret` and `redisUrl` from `runtimeConfig.public` in `nuxt.config.js`. Only `apiBase` and `paymentToken` remain public.
 - Replaced boot config secret dump with a log listing only which config variables are loaded (names only, not values).
+- Annotated `.env.example` with server-only vs public-safe sections to prevent future leaks.
 
 ### Queue Reliability (1 commit)
 
@@ -39,7 +40,7 @@
 - Added Postgres and Redis service containers to CI workflow with health checks.
 - Added `npm ci` (with cache) + `npm test` step after build.
 - Removed the `echo "Debug token is $PAYMENT_TOKEN"` step.
-- Rewrote health endpoint to verify Postgres (`SELECT 1`) and Redis (`PING`) with per-component latency and status.
+- Rewrote health endpoint to verify Postgres (`SELECT 1`) and Redis (`PING`) with per-component latency and status. Uses static `import` for ioredis and `Date.now()` timing to avoid top-level await incompatibility with the es2019 build target.
 - Smoke test (`tests/smoke.test.js`) still passes against the new health response structure.
 
 ### Infrastructure & Docker & DB (1 commit)
@@ -49,6 +50,9 @@
 - Added non-root `nodeuser` to Dockerfile, `HEALTHCHECK`, and `.dockerignore`.
 - Added `healthcheck:` blocks to db and redis in Compose with `depends_on: condition: service_healthy`.
 - Added `idx_books_title` index on `books(title)` in both migration script and SQL init.
+- Upgraded Dockerfile from `node:20` to `node:24`, added `chown` so `nodeuser` can access `/app` after `npm ci` runs as root.
+- Generated `package-lock.json` inside a Linux `node:24` container (`npm install --package-lock-only`) to resolve platform-specific optional deps for reproducible `npm ci` builds.
+- Bumped CI actions to `actions/checkout@v6` and `actions/setup-node@v6`.
 
 ## Skipped Scope
 
@@ -108,7 +112,7 @@ docker compose exec redis redis-cli LRANGE order_events:dead 0 -1
 
 ## Next 30 / 60 / 90 Plan
 
-- **30 days**: Deploy the CI pipeline, verify it catches regressions. Add integration test that creates an order and asserts it reaches `confirmed` status within a timeout. Add `.env.example` security annotations (which vars are public vs. private). Add `npm run lint` with ESLint config.
+- **30 days**: Deploy the CI pipeline, verify it catches regressions. Add integration test that creates an order and asserts it reaches `confirmed` status within a timeout. Add `npm run lint` with ESLint config.
 
 - **60 days**: Complete Terraform with VPC (public/private subnets, NAT gateway), RDS Postgres, ECS Fargate for web+worker, and ALB. Move deployments from manual docker-compose to CI-triggered ECR push + ECS rolling update. Add SSL termination at ALB.
 
