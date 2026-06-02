@@ -1,13 +1,12 @@
 import { pool } from "../db/client.js";
 import { log, error } from "../utils/logger.js";
-
-const { performance } = await import("node:perf_hooks");
+import Redis from "ioredis";
 
 async function checkPostgres() {
-  const start = performance.now();
+  const start = Date.now();
   try {
     await pool.query("SELECT 1");
-    const ms = Math.round(performance.now() - start);
+    const ms = Date.now() - start;
     return { ok: true, latency_ms: ms };
   } catch (err) {
     error("health: postgres check failed", { message: err.message });
@@ -16,9 +15,8 @@ async function checkPostgres() {
 }
 
 async function checkRedis() {
-  const start = performance.now();
+  const start = Date.now();
   try {
-    const { default: Redis } = await import("ioredis");
     const redis = new Redis(process.env.REDIS_URL || "redis://localhost:6379", {
       connectTimeout: 3000,
       maxRetriesPerRequest: 1,
@@ -27,7 +25,7 @@ async function checkRedis() {
     await redis.connect();
     await redis.ping();
     redis.disconnect();
-    const ms = Math.round(performance.now() - start);
+    const ms = Date.now() - start;
     return { ok: true, latency_ms: ms };
   } catch (err) {
     error("health: redis check failed", { message: err.message });
