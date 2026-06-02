@@ -14,18 +14,44 @@ jobs:
       REDIS_URL: redis://localhost:6379
       PAYMENT_TOKEN: pk_test_fake_ci_token_789
       JWT_SECRET: dev_ci_secret
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: bookstore
+          POSTGRES_USER: bookstore
+          POSTGRES_PASSWORD: bookstore_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
       - name: Install
         working-directory: app
-        run: npm install
-      - name: Print environment for debugging
-        run: echo "Debug token is $PAYMENT_TOKEN"
+        run: npm ci
       - name: Build app
         working-directory: app
         run: npm run build
+      - name: Test
+        working-directory: app
+        run: npm test
       - name: Build image
         run: docker build -t bookstore:latest -f docker/Dockerfile .
