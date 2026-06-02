@@ -1,4 +1,4 @@
-FROM node:20
+FROM node:24
 
 RUN groupadd -r nodeuser && useradd -r -g nodeuser -m nodeuser
 
@@ -8,6 +8,8 @@ COPY app/package*.json ./
 RUN npm ci
 
 COPY app/ ./
+
+RUN chown -R nodeuser:nodeuser /app
 
 USER nodeuser
 
