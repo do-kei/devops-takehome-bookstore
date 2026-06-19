@@ -6,3 +6,8 @@ node_modules/
 *.log
 coverage/
 dist/
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store

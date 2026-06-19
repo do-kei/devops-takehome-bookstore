@@ -1,0 +1,12 @@
+**/node_modules
+**/.output
+**/.nuxt
+**/.git
+**/.env
+**/.github
+infra/
+docker-compose.yml
+NOTES.md
+README.md
+terraform/
+.pre-commit-config.yaml
