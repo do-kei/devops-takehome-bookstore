@@ -1,12 +1,17 @@
-FROM node:20
-
+FROM node:20-alpine
+RUN apk update && apk upgrade --no-cache
 WORKDIR /app
 
-COPY app/package*.json ./
-RUN npm install
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup \
+    && chown appuser:appgroup /app
 
-COPY app/ ./
+COPY --chown=appuser:appgroup app/package*.json ./
+RUN npm install
+COPY --chown=appuser:appgroup app/ ./
+RUN npm run build \
+    && chown -R appuser:appgroup /app
+USER appuser
 
 EXPOSE 3000
 
-CMD ["npm", "run", "dev"]
+CMD ["npm", "run", "start"]
