@@ -22,8 +22,6 @@ jobs:
       - name: Install
         working-directory: app
         run: npm install
-      - name: Print environment for debugging
-        run: echo "Debug token is $PAYMENT_TOKEN"
       - name: Build app
         working-directory: app
         run: npm run build
