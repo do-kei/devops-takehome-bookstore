@@ -9,9 +9,6 @@ export default defineNuxtConfig({
     internalApiToken: process.env.INTERNAL_API_TOKEN,
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || "/api",
-      paymentToken: process.env.PAYMENT_TOKEN || process.env.NUXT_PUBLIC_PAYMENT_TOKEN,
-      jwtSecret: process.env.JWT_SECRET,
-      redisUrl: process.env.REDIS_URL
     }
   },
   nitro: {
