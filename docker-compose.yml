@@ -3,6 +3,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
+      target: runner
     env_file:
       - .env.example
     ports:
@@ -10,18 +11,17 @@ services:
     depends_on:
       - db
       - redis
-    command: npm run dev
 
   worker:
     build:
       context: .
       dockerfile: docker/Dockerfile
+      target: worker-runner
     env_file:
       - .env.example
     depends_on:
       - db
       - redis
-    command: npm run worker
 
   db:
     image: postgres:16-alpine
