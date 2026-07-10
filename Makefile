@@ -43,3 +43,19 @@ build-runner:
 
 build-worker: 
 	docker build -t bookstore-worker:$(SHA) -f docker/Dockerfile . --target worker-runner
+
+docker-clean:
+	docker compose down -v --remove-orphans
+	-docker images "bookstore-runner" -q | xargs -r docker rmi -f
+	-docker images "bookstore-worker" -q | xargs -r docker rmi -f
+	-docker image prune -f
+	-docker builder prune -f
+
+clean-artifacts:
+	rm -rf $(APP_DIR)/node_modules
+	rm -rf $(APP_DIR)/.nuxt
+	rm -rf $(APP_DIR)/.output
+	rm -f $(APP_DIR)/npm-debug.log*
+	rm -f .env
+
+clean: docker-clean clean-artifacts
