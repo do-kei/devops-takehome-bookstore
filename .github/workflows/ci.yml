@@ -19,10 +19,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
+      NODE_ENV: production
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       REDIS_URL: ${{ vars.REDIS_URL }}
       PAYMENT_TOKEN: ${{ secrets.PAYMENT_TOKEN }}
       JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      POSTGRES_DB: ${{ vars.POSTGRES_DB }}
+      POSTGRES_USER: ${{ vars.POSTGRES_USER }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      NUXT_PUBLIC_API_BASE: ${{ vars.NUXT_PUBLIC_API_BASE }}
+      NUXT_PUBLIC_PAYMENT_TOKEN: ${{ secrets.NUXT_PUBLIC_PAYMENT_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -31,6 +37,12 @@ jobs:
           node-version: "20"
           cache: "npm"
           cache-dependency-path: app/package-lock.json
+
+      - name: Generate .env from .env.example
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y gettext-base
+          envsubst < .env.example > .env
 
       - name: Install
         run: make install
