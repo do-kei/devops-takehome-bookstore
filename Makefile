@@ -1,0 +1,45 @@
+.PHONY: dev build start worker migrate seed test lint \
+        compose-up compose-down compose-build compose-logs compose-ps \
+        build-runner build-worker
+
+SHA ?= local
+APP_DIR := app
+
+dev:
+	cd $(APP_DIR) && npm run dev
+
+ci:
+	cd $(APP_DIR) && npm run ci
+
+build:
+	cd $(APP_DIR) && npm run build
+
+start:
+	cd $(APP_DIR) && npm run start
+
+worker:
+	cd $(APP_DIR) && npm run worker
+
+migrate:
+	cd $(APP_DIR) && npm run migrate
+
+seed:
+	cd $(APP_DIR) && npm run seed
+
+test:
+	cd $(APP_DIR) && npm test
+
+compose-up: 
+	docker compose up -d --build
+
+compose-down: 
+	docker compose down -v --remove-orphans
+
+compose-build: 
+	docker compose build --no-cache
+
+build-runner: 
+	docker build -t bookstore-runner:$(SHA) -f docker/Dockerfile . --target runner
+
+build-worker: 
+	docker build -t bookstore-worker:$(SHA) -f docker/Dockerfile . --target worker-runner
