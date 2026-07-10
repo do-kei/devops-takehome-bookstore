@@ -2,8 +2,7 @@ export const config = {
   databaseUrl: process.env.DATABASE_URL,
   redisUrl: process.env.REDIS_URL,
   jwtSecret: process.env.JWT_SECRET,
-  paymentToken: process.env.PAYMENT_TOKEN,
-  internalApiToken: process.env.INTERNAL_API_TOKEN
+  paymentToken: process.env.PAYMENT_TOKEN
 };
 
 console.log("Boot config", {

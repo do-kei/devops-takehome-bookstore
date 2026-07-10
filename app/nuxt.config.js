@@ -6,7 +6,6 @@ export default defineNuxtConfig({
     databaseUrl: process.env.DATABASE_URL,
     redisUrl: process.env.REDIS_URL,
     jwtSecret: process.env.JWT_SECRET,
-    internalApiToken: process.env.INTERNAL_API_TOKEN,
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || "/api",
     }
