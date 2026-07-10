@@ -33,8 +33,7 @@ jobs:
           cache-dependency-path: app/package-lock.json
 
       - name: Install
-        working-directory: app
-        run: make ci
+        run: make install
 
       - name: Build app
         run: make build

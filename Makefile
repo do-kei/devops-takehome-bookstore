@@ -1,15 +1,15 @@
-.PHONY: dev build start worker migrate seed test lint \
+.PHONY: install dev build start worker migrate seed test lint \
         compose-up compose-down compose-build compose-logs compose-ps \
         build-runner build-worker
 
 SHA ?= local
 APP_DIR := app
 
+install:
+	cd $(APP_DIR) && npm ci
+
 dev:
 	cd $(APP_DIR) && npm run dev
-
-ci:
-	cd $(APP_DIR) && npm run ci
 
 build:
 	cd $(APP_DIR) && npm run build
